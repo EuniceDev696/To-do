@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Tasks</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #4f46e5;
+        --bg: #f9fafb;
+        --text: #111827;
+        --completed: #22c55e;
+        --danger: #ef4444;
+        --muted: #6b7280;
+        --card: #ffffff;
+        --shadow: 0 14px 30px rgba(17, 24, 39, 0.08);
+        --radius-lg: 22px;
+        --radius-md: 14px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Inter", sans-serif;
+        background: radial-gradient(circle at 20% 20%, #eef2ff 0%, var(--bg) 45%);
+        color: var(--text);
+        display: grid;
+        place-items: center;
+        padding: 28px 16px;
+      }
+
+      .app-card {
+        width: min(100%, 620px);
+        background: var(--card);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow);
+        padding: 26px;
+      }
+
+      h1 {
+        margin: 0 0 18px;
+        font-size: clamp(1.6rem, 2.8vw, 2rem);
+        font-weight: 700;
+      }
+
+      .task-form {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 10px;
+        margin-bottom: 18px;
+      }
+
+      .task-input {
+        height: 50px;
+        border: 1px solid #e5e7eb;
+        border-radius: var(--radius-md);
+        padding: 0 14px;
+        font-size: 1rem;
+        color: var(--text);
+        transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      }
+
+      .task-input:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.16);
+      }
+
+      .add-btn {
+        border: none;
+        background: var(--primary);
+        color: #fff;
+        font-weight: 600;
+        border-radius: var(--radius-md);
+        padding: 0 20px;
+        height: 50px;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.25s ease;
+      }
+
+      .add-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 20px rgba(79, 70, 229, 0.25);
+      }
+
+      .add-btn:active {
+        transform: translateY(0);
+      }
+
+      .task-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 10px;
+      }
+
+      .task-item {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        gap: 12px;
+        background: #f8fafc;
+        border-radius: var(--radius-md);
+        padding: 13px 14px;
+        box-shadow: inset 0 0 0 1px #eef2f7;
+        transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+      }
+
+      .task-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 18px rgba(17, 24, 39, 0.08);
+        background: #ffffff;
+      }
+
+      .task-check {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        accent-color: var(--completed);
+      }
+
+      .task-main {
+        min-width: 0;
+      }
+
+      .task-text {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 500;
+        line-height: 1.35;
+        transform-origin: left center;
+        transition: color 0.3s ease, transform 0.3s ease;
+      }
+
+      .task-date {
+        margin: 2px 0 0;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+
+      .task-item.completed .task-text {
+        color: #9ca3af;
+        text-decoration: line-through;
+        text-decoration-thickness: 2px;
+        transform: scale(0.99);
+      }
+
+      .delete-btn {
+        border: none;
+        background: transparent;
+        color: var(--danger);
+        font-weight: 600;
+        padding: 8px 10px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: background-color 0.2s ease, transform 0.2s ease;
+      }
+
+      .delete-btn:hover {
+        background: rgba(239, 68, 68, 0.1);
+        transform: translateY(-1px);
+      }
+
+      .empty-state {
+        margin: 12px 0 0;
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.94rem;
+      }
+
+      @media (max-width: 560px) {
+        .app-card {
+          padding: 20px;
+          border-radius: 18px;
+        }
+
+        .task-form {
+          grid-template-columns: 1fr;
+        }
+
+        .add-btn {
+          width: 100%;
+        }
+
+        .task-item {
+          grid-template-columns: auto 1fr;
+          grid-template-areas:
+            "check content"
+            "delete delete";
+          gap: 10px;
+        }
+
+        .task-check {
+          grid-area: check;
+          align-self: start;
+          margin-top: 2px;
+        }
+
+        .task-main {
+          grid-area: content;
+        }
+
+        .delete-btn {
+          grid-area: delete;
+          justify-self: end;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app-card">
+      <h1>My Tasks</h1>
+
+      <form id="taskForm" class="task-form" autocomplete="off">
+        <input
+          id="taskInput"
+          class="task-input"
+          type="text"
+          placeholder="Add a task..."
+          aria-label="Add a task"
+          required
+        />
+        <button class="add-btn" type="submit">Add Task</button>
+      </form>
+
+      <ul id="taskList" class="task-list" aria-live="polite"></ul>
+      <p id="emptyState" class="empty-state">No tasks yet. Add your first task.</p>
+    </main>
+
+    <script>
+      const taskForm = document.getElementById("taskForm");
+      const taskInput = document.getElementById("taskInput");
+      const taskList = document.getElementById("taskList");
+      const emptyState = document.getElementById("emptyState");
+
+      const tasks = [];
+
+      const formatDate = (date) =>
+        new Intl.DateTimeFormat("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        }).format(date);
+
+      const renderTasks = () => {
+        taskList.innerHTML = "";
+
+        tasks.forEach((task) => {
+          const li = document.createElement("li");
+          li.className = `task-item${task.completed ? " completed" : ""}`;
+          li.dataset.id = task.id;
+
+          li.innerHTML = `
+            <input class="task-check" type="checkbox" ${task.completed ? "checked" : ""} aria-label="Mark task complete" />
+            <div class="task-main">
+              <p class="task-text"></p>
+              <p class="task-date">${formatDate(task.createdAt)}</p>
+            </div>
+            <button class="delete-btn" type="button">Delete</button>
+          `;
+
+          li.querySelector(".task-text").textContent = task.text;
+
+          li.querySelector(".task-check").addEventListener("change", () => {
+            task.completed = !task.completed;
+            li.classList.toggle("completed", task.completed);
+          });
+
+          li.querySelector(".delete-btn").addEventListener("click", () => {
+            const taskIndex = tasks.findIndex((item) => item.id === task.id);
+            if (taskIndex !== -1) {
+              tasks.splice(taskIndex, 1);
+              renderTasks();
+            }
+          });
+
+          taskList.appendChild(li);
+        });
+
+        emptyState.hidden = tasks.length > 0;
+      };
+
+      taskForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const text = taskInput.value.trim();
+
+        if (!text) {
+          return;
+        }
+
+        tasks.unshift({
+          id: Date.now() + Math.random(),
+          text,
+          createdAt: new Date(),
+          completed: false,
+        });
+
+        taskInput.value = "";
+        renderTasks();
+      });
+
+      renderTasks();
+    </script>
+  </body>
+</html>
